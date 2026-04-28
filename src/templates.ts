@@ -36,12 +36,24 @@ const TASK_ITEM = `
     </div>
   </div>
 
-  <div x-show="open" x-cloak class="task-subtree">
+  <div x-show="open" x-cloak class="task-subtree"
+       x-transition:enter="subtree-enter"
+       x-transition:enter-start="subtree-enter-start"
+       x-transition:enter-end="subtree-enter-end"
+       x-transition:leave="subtree-leave"
+       x-transition:leave-start="subtree-leave-start"
+       x-transition:leave-end="subtree-leave-end">
     <ul id="task-children-{{id}}" class="task-list">
       {{#children}}{{> task_item}}{{/children}}
     </ul>
 
     <form x-show="showForm" x-cloak method="POST" action="/tasks"
+          x-transition:enter="form-enter"
+          x-transition:enter-start="form-enter-start"
+          x-transition:enter-end="form-enter-end"
+          x-transition:leave="form-leave"
+          x-transition:leave-start="form-leave-start"
+          x-transition:leave-end="form-leave-end"
           hx-post="/tasks" hx-target="#task-children-{{id}}" hx-swap="outerHTML"
           hx-on::after-request="if(event.detail.successful){ this.reset(); showForm = false }"
           class="inline-form">
@@ -82,6 +94,32 @@ body {
   line-height: 1.5;
 }
 [x-cloak] { display: none !important; }
+
+/* Alpine transitions — subtree expand/collapse */
+.subtree-enter, .subtree-leave { transition: opacity 0.2s ease, transform 0.2s ease, max-height 0.25s ease; overflow: hidden; }
+.subtree-enter-start, .subtree-leave-end { opacity: 0; transform: translateY(-6px); }
+.subtree-enter-end, .subtree-leave-start { opacity: 1; transform: translateY(0); }
+
+/* Alpine transitions — inline forms */
+.form-enter, .form-leave { transition: opacity 0.15s ease, transform 0.15s ease; }
+.form-enter-start, .form-leave-end { opacity: 0; transform: translateY(-4px); }
+.form-enter-end, .form-leave-start { opacity: 1; transform: translateY(0); }
+
+/* HTMX — new items appear */
+@keyframes taskIn {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.task-item { animation: taskIn 0.18s ease-out both; }
+
+/* Checkbox bounce on check */
+@keyframes checkBounce {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); }
+  70%  { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.btn-check.is-done { animation: checkBounce 0.3s ease-out; }
 
 /* Layout */
 .app { display: flex; min-height: 100vh; }
@@ -240,7 +278,7 @@ body {
   padding: 1px 5px;
   font-size: 15px;
   line-height: 1;
-  transition: transform 0.15s;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.1s;
   flex-shrink: 0;
   border-radius: 4px;
 }
@@ -328,6 +366,12 @@ const PAGE = `<!DOCTYPE html>
         </button>
 
         <form x-show="showAdd" x-cloak method="POST" action="/tasks"
+              x-transition:enter="form-enter"
+              x-transition:enter-start="form-enter-start"
+              x-transition:enter-end="form-enter-end"
+              x-transition:leave="form-leave"
+              x-transition:leave-start="form-leave-start"
+              x-transition:leave-end="form-leave-end"
               hx-post="/tasks" hx-target="#task-list-root" hx-swap="outerHTML"
               hx-on::after-request="if(event.detail.successful){ this.reset(); showAdd = false }"
               class="root-form">

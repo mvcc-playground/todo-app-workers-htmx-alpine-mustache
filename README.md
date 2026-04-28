@@ -4,16 +4,16 @@ App de lista de tarefas com suporte a subtarefas infinitamente aninhadas (estrut
 
 ## Stack
 
-| Camada | Tecnologia |
-|---|---|
-| Runtime | [Cloudflare Workers](https://developers.cloudflare.com/workers/) |
-| Roteamento | [Hono](https://hono.dev/) `v4` |
-| Templating | [Mustache.js](https://github.com/janl/mustache.js) `v4` |
-| Banco de dados | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite na edge) |
-| Interatividade | [Alpine.js](https://alpinejs.dev/) `v3` |
-| Requisições parciais | [HTMX](https://htmx.org/) `v2` |
-| Linguagem | TypeScript `v5` |
-| Bundler / Dev server | [Wrangler](https://developers.cloudflare.com/workers/wrangler/) `v4` |
+| Camada               | Tecnologia                                                              |
+| -------------------- | ----------------------------------------------------------------------- |
+| Runtime              | [Cloudflare Workers](https://developers.cloudflare.com/workers/)        |
+| Roteamento           | [Hono](https://hono.dev/) `v4`                                          |
+| Templating           | [Mustache.js](https://github.com/janl/mustache.js) `v4`                 |
+| Banco de dados       | [Cloudflare D1](https://developers.cloudflare.com/d1/) (SQLite na edge) |
+| Interatividade       | [Alpine.js](https://alpinejs.dev/) `v3`                                 |
+| Requisições parciais | [HTMX](https://htmx.org/) `v2`                                          |
+| Linguagem            | TypeScript `v5`                                                         |
+| Bundler / Dev server | [Wrangler](https://developers.cloudflare.com/workers/wrangler/) `v4`    |
 
 ## Funcionalidades
 

@@ -1,9 +1,9 @@
-declare module '*.mustache' {
+declare module "*.mustache" {
   const content: string;
   export default content;
 }
 
-declare module '*.css' {
+declare module "*.css" {
   const content: string;
   export default content;
 }

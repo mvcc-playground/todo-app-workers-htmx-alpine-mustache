@@ -12,44 +12,45 @@
 
 ## File Map
 
-| Ação | Arquivo | Responsabilidade |
-|---|---|---|
-| Criar | `vercel.json` | Runtime Bun no Vercel |
-| Criar | `.env.local` | DATABASE_URL local (não vai pro git) |
-| Modificar | `package.json` | Trocar wrangler por @libsql/client |
-| Modificar | `tsconfig.json` | Remover referências a Workers |
-| Modificar | `.gitignore` | Adicionar *.db e .env.local |
-| Deletar | `wrangler.jsonc` | N/A |
-| Deletar | `worker-configuration.d.ts` | N/A |
-| Criar | `src/core/db/client.ts` | Cria cliente libSQL a partir de env vars |
-| Criar | `src/core/db/context.ts` | Interface AppContext |
-| Criar | `src/core/db/migrate.ts` | Executa migrations |
-| Criar | `src/core/layout/shell.mustache` | HTML outer shell |
-| Criar | `src/core/layout/sidebar.mustache` | Sidebar partial reutilizável |
-| Criar | `src/core/layout/theme.css` | CSS custom properties (tokens) |
-| Criar | `src/core/layout/app.css` | Estilos de componentes e layout |
-| Criar | `src/shared/render.ts` | renderFragment e renderPage |
-| Criar | `src/shared/components/progress-bar.mustache` | Barra de progresso Alpine |
-| Criar | `src/shared/components/inline-form.mustache` | Formulário de criação de subtarefa |
-| Criar | `src/features/tasks/types.ts` | Interfaces Task, TaskView, helper listId |
-| Criar | `src/features/tasks/repository.ts` | Queries SQL brutas |
-| Criar | `src/features/tasks/repository.test.ts` | Testes do repositório |
-| Criar | `src/features/tasks/service.ts` | Lógica de negócio |
-| Criar | `src/features/tasks/service.test.ts` | Testes do serviço |
-| Criar | `src/features/tasks/routes.ts` | Handlers Hono |
-| Criar | `src/features/tasks/templates/page.mustache` | Conteúdo da página de tarefas |
-| Criar | `src/features/tasks/templates/task-list.mustache` | `<ul>` de tarefas |
-| Criar | `src/features/tasks/templates/task-item.mustache` | `<li>` recursivo |
-| Modificar | `index.ts` | Wiring de DI, rotas CSS, export default |
-| Deletar | `src/db.ts` | Substituído pelas camadas novas |
-| Deletar | `src/templates.ts` | Substituído pelos templates e render.ts |
-| Criar | `docs/RECORD-OF-TECHNICAL-DECISIONS.md` | Decisões técnicas em tabela |
+| Ação      | Arquivo                                           | Responsabilidade                         |
+| --------- | ------------------------------------------------- | ---------------------------------------- |
+| Criar     | `vercel.json`                                     | Runtime Bun no Vercel                    |
+| Criar     | `.env.local`                                      | DATABASE_URL local (não vai pro git)     |
+| Modificar | `package.json`                                    | Trocar wrangler por @libsql/client       |
+| Modificar | `tsconfig.json`                                   | Remover referências a Workers            |
+| Modificar | `.gitignore`                                      | Adicionar \*.db e .env.local             |
+| Deletar   | `wrangler.jsonc`                                  | N/A                                      |
+| Deletar   | `worker-configuration.d.ts`                       | N/A                                      |
+| Criar     | `src/core/db/client.ts`                           | Cria cliente libSQL a partir de env vars |
+| Criar     | `src/core/db/context.ts`                          | Interface AppContext                     |
+| Criar     | `src/core/db/migrate.ts`                          | Executa migrations                       |
+| Criar     | `src/core/layout/shell.mustache`                  | HTML outer shell                         |
+| Criar     | `src/core/layout/sidebar.mustache`                | Sidebar partial reutilizável             |
+| Criar     | `src/core/layout/theme.css`                       | CSS custom properties (tokens)           |
+| Criar     | `src/core/layout/app.css`                         | Estilos de componentes e layout          |
+| Criar     | `src/shared/render.ts`                            | renderFragment e renderPage              |
+| Criar     | `src/shared/components/progress-bar.mustache`     | Barra de progresso Alpine                |
+| Criar     | `src/shared/components/inline-form.mustache`      | Formulário de criação de subtarefa       |
+| Criar     | `src/features/tasks/types.ts`                     | Interfaces Task, TaskView, helper listId |
+| Criar     | `src/features/tasks/repository.ts`                | Queries SQL brutas                       |
+| Criar     | `src/features/tasks/repository.test.ts`           | Testes do repositório                    |
+| Criar     | `src/features/tasks/service.ts`                   | Lógica de negócio                        |
+| Criar     | `src/features/tasks/service.test.ts`              | Testes do serviço                        |
+| Criar     | `src/features/tasks/routes.ts`                    | Handlers Hono                            |
+| Criar     | `src/features/tasks/templates/page.mustache`      | Conteúdo da página de tarefas            |
+| Criar     | `src/features/tasks/templates/task-list.mustache` | `<ul>` de tarefas                        |
+| Criar     | `src/features/tasks/templates/task-item.mustache` | `<li>` recursivo                         |
+| Modificar | `index.ts`                                        | Wiring de DI, rotas CSS, export default  |
+| Deletar   | `src/db.ts`                                       | Substituído pelas camadas novas          |
+| Deletar   | `src/templates.ts`                                | Substituído pelos templates e render.ts  |
+| Criar     | `docs/RECORD-OF-TECHNICAL-DECISIONS.md`           | Decisões técnicas em tabela              |
 
 ---
 
 ## Task 1: Project Setup
 
 **Files:**
+
 - Modify: `package.json`
 - Modify: `tsconfig.json`
 - Modify: `.gitignore`
@@ -167,6 +168,7 @@ git commit -m "chore: migrate project setup from Workers to Vercel + Bun"
 ## Task 2: Core DB Layer
 
 **Files:**
+
 - Create: `src/core/db/context.ts`
 - Create: `src/core/db/client.ts`
 - Create: `src/core/db/migrate.ts`
@@ -174,7 +176,7 @@ git commit -m "chore: migrate project setup from Workers to Vercel + Bun"
 - [ ] **Step 1: Criar src/core/db/context.ts**
 
 ```ts
-import type { Client } from '@libsql/client';
+import type { Client } from "@libsql/client";
 
 export interface AppContext {
   db: Client;
@@ -184,14 +186,14 @@ export interface AppContext {
 - [ ] **Step 2: Criar src/core/db/client.ts**
 
 ```ts
-import { createClient } from '@libsql/client';
-import type { Client } from '@libsql/client';
+import { createClient } from "@libsql/client";
+import type { Client } from "@libsql/client";
 
 export function createDbClient(): Client {
-  const url = process.env['DATABASE_URL'];
-  if (!url) throw new Error('DATABASE_URL is not set');
+  const url = process.env["DATABASE_URL"];
+  if (!url) throw new Error("DATABASE_URL is not set");
 
-  const authToken = process.env['DATABASE_AUTH_TOKEN'];
+  const authToken = process.env["DATABASE_AUTH_TOKEN"];
   return createClient({ url, authToken });
 }
 ```
@@ -199,7 +201,7 @@ export function createDbClient(): Client {
 - [ ] **Step 3: Criar src/core/db/migrate.ts**
 
 ```ts
-import { createDbClient } from './client';
+import { createDbClient } from "./client";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS tasks (
@@ -215,7 +217,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 async function migrate() {
   const db = createDbClient();
   await db.execute(SCHEMA);
-  console.log('Migration complete.');
+  console.log("Migration complete.");
 }
 
 await migrate();
@@ -228,6 +230,7 @@ bun run migrate
 ```
 
 Expected output:
+
 ```
 Migration complete.
 ```
@@ -246,6 +249,7 @@ git commit -m "feat: add core db layer with libSQL client and migrations"
 ## Task 3: Task Types
 
 **Files:**
+
 - Create: `src/features/tasks/types.ts`
 
 - [ ] **Step 1: Criar src/features/tasks/types.ts**
@@ -271,7 +275,7 @@ export interface TaskView extends Task {
 }
 
 export function listId(parentId: number | null): string {
-  return parentId === null ? 'task-list-root' : `task-children-${parentId}`;
+  return parentId === null ? "task-list-root" : `task-children-${parentId}`;
 }
 ```
 
@@ -287,6 +291,7 @@ git commit -m "feat: add task types and listId helper"
 ## Task 4: Task Repository
 
 **Files:**
+
 - Create: `src/features/tasks/repository.ts`
 - Create: `src/features/tasks/repository.test.ts`
 
@@ -295,10 +300,10 @@ git commit -m "feat: add task types and listId helper"
 Criar `src/features/tasks/repository.test.ts`:
 
 ```ts
-import { test, expect, beforeEach } from 'bun:test';
-import { createClient } from '@libsql/client';
-import { createTaskRepository } from './repository';
-import type { AppContext } from '../../core/db/context';
+import { test, expect, beforeEach } from "bun:test";
+import { createClient } from "@libsql/client";
+import { createTaskRepository } from "./repository";
+import type { AppContext } from "../../core/db/context";
 
 const SCHEMA = `CREATE TABLE IF NOT EXISTS tasks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -312,45 +317,45 @@ const SCHEMA = `CREATE TABLE IF NOT EXISTS tasks (
 let ctx: AppContext;
 
 beforeEach(async () => {
-  const db = createClient({ url: ':memory:' });
+  const db = createClient({ url: ":memory:" });
   await db.execute(SCHEMA);
   ctx = { db };
 });
 
-test('findByParentId returns empty list when no tasks', async () => {
+test("findByParentId returns empty list when no tasks", async () => {
   const repo = createTaskRepository(ctx);
   const tasks = await repo.findByParentId(null);
   expect(tasks).toEqual([]);
 });
 
-test('insert and findByParentId return inserted task', async () => {
+test("insert and findByParentId return inserted task", async () => {
   const repo = createTaskRepository(ctx);
-  await repo.insert('Buy milk', '', null);
+  await repo.insert("Buy milk", "", null);
   const tasks = await repo.findByParentId(null);
   expect(tasks).toHaveLength(1);
-  expect(tasks[0]?.title).toBe('Buy milk');
+  expect(tasks[0]?.title).toBe("Buy milk");
   expect(tasks[0]?.parent_id).toBeNull();
 });
 
-test('findById returns null when not found', async () => {
+test("findById returns null when not found", async () => {
   const repo = createTaskRepository(ctx);
   const task = await repo.findById(999);
   expect(task).toBeNull();
 });
 
-test('findById returns task when found', async () => {
+test("findById returns task when found", async () => {
   const repo = createTaskRepository(ctx);
-  await repo.insert('Buy milk', 'from the store', null);
+  await repo.insert("Buy milk", "from the store", null);
   const tasks = await repo.findByParentId(null);
   const id = tasks[0]!.id;
   const task = await repo.findById(id);
-  expect(task?.title).toBe('Buy milk');
-  expect(task?.description).toBe('from the store');
+  expect(task?.title).toBe("Buy milk");
+  expect(task?.description).toBe("from the store");
 });
 
-test('toggleDone flips done state', async () => {
+test("toggleDone flips done state", async () => {
   const repo = createTaskRepository(ctx);
-  await repo.insert('Buy milk', '', null);
+  await repo.insert("Buy milk", "", null);
   const [task] = await repo.findByParentId(null);
   expect(task!.done).toBe(false);
 
@@ -363,12 +368,12 @@ test('toggleDone flips done state', async () => {
   expect(toggledBack!.done).toBe(false);
 });
 
-test('deleteWithDescendants removes task and all children', async () => {
+test("deleteWithDescendants removes task and all children", async () => {
   const repo = createTaskRepository(ctx);
-  await repo.insert('Parent', '', null);
+  await repo.insert("Parent", "", null);
   const [parent] = await repo.findByParentId(null);
-  await repo.insert('Child', '', parent!.id);
-  await repo.insert('Child 2', '', parent!.id);
+  await repo.insert("Child", "", parent!.id);
+  await repo.insert("Child 2", "", parent!.id);
 
   await repo.deleteWithDescendants(parent!.id);
   const remaining = await repo.findByParentId(null);
@@ -390,8 +395,8 @@ Expected: FAIL — `Cannot find module './repository'`
 - [ ] **Step 3: Criar src/features/tasks/repository.ts**
 
 ```ts
-import type { AppContext } from '../../core/db/context';
-import type { Task } from './types';
+import type { AppContext } from "../../core/db/context";
+import type { Task } from "./types";
 
 export interface TaskRepository {
   findByParentId(parentId: number | null): Promise<Task[]>;
@@ -407,46 +412,46 @@ export function createTaskRepository(ctx: AppContext): TaskRepository {
   return {
     async findByParentId(parentId) {
       const result = await db.execute({
-        sql: 'SELECT * FROM tasks WHERE parent_id IS ? ORDER BY created_at ASC',
+        sql: "SELECT * FROM tasks WHERE parent_id IS ? ORDER BY created_at ASC",
         args: [parentId],
       });
       return result.rows.map((row) => ({
-        id: row['id'] as number,
-        parent_id: row['parent_id'] as number | null,
-        title: row['title'] as string,
-        description: row['description'] as string,
-        done: Boolean(row['done']),
-        created_at: row['created_at'] as string,
+        id: row["id"] as number,
+        parent_id: row["parent_id"] as number | null,
+        title: row["title"] as string,
+        description: row["description"] as string,
+        done: Boolean(row["done"]),
+        created_at: row["created_at"] as string,
       }));
     },
 
     async findById(id) {
       const result = await db.execute({
-        sql: 'SELECT * FROM tasks WHERE id = ?',
+        sql: "SELECT * FROM tasks WHERE id = ?",
         args: [id],
       });
       const row = result.rows[0];
       if (!row) return null;
       return {
-        id: row['id'] as number,
-        parent_id: row['parent_id'] as number | null,
-        title: row['title'] as string,
-        description: row['description'] as string,
-        done: Boolean(row['done']),
-        created_at: row['created_at'] as string,
+        id: row["id"] as number,
+        parent_id: row["parent_id"] as number | null,
+        title: row["title"] as string,
+        description: row["description"] as string,
+        done: Boolean(row["done"]),
+        created_at: row["created_at"] as string,
       };
     },
 
     async insert(title, description, parentId) {
       await db.execute({
-        sql: 'INSERT INTO tasks (title, description, parent_id) VALUES (?, ?, ?)',
+        sql: "INSERT INTO tasks (title, description, parent_id) VALUES (?, ?, ?)",
         args: [title, description, parentId],
       });
     },
 
     async toggleDone(id) {
       await db.execute({
-        sql: 'UPDATE tasks SET done = CASE WHEN done = 0 THEN 1 ELSE 0 END WHERE id = ?',
+        sql: "UPDATE tasks SET done = CASE WHEN done = 0 THEN 1 ELSE 0 END WHERE id = ?",
         args: [id],
       });
     },
@@ -486,6 +491,7 @@ git commit -m "feat: add task repository with libSQL"
 ## Task 5: Task Service
 
 **Files:**
+
 - Create: `src/features/tasks/service.ts`
 - Create: `src/features/tasks/service.test.ts`
 
@@ -494,10 +500,10 @@ git commit -m "feat: add task repository with libSQL"
 Criar `src/features/tasks/service.test.ts`:
 
 ```ts
-import { test, expect } from 'bun:test';
-import { createTaskService } from './service';
-import type { TaskRepository } from './repository';
-import type { Task } from './types';
+import { test, expect } from "bun:test";
+import { createTaskService } from "./service";
+import type { TaskRepository } from "./repository";
+import type { Task } from "./types";
 
 function makeRepo(initial: Task[] = []): TaskRepository {
   const store: Task[] = [...initial];
@@ -511,7 +517,14 @@ function makeRepo(initial: Task[] = []): TaskRepository {
       return store.find((t) => t.id === id) ?? null;
     },
     async insert(title, description, parentId) {
-      store.push({ id: nextId++, parent_id: parentId, title, description, done: false, created_at: new Date().toISOString() });
+      store.push({
+        id: nextId++,
+        parent_id: parentId,
+        title,
+        description,
+        done: false,
+        created_at: new Date().toISOString(),
+      });
     },
     async toggleDone(id) {
       const t = store.find((t) => t.id === id);
@@ -530,43 +543,43 @@ function makeRepo(initial: Task[] = []): TaskRepository {
   };
 }
 
-test('getTree returns empty array when no tasks', async () => {
+test("getTree returns empty array when no tasks", async () => {
   const service = createTaskService(makeRepo());
   expect(await service.getTree()).toEqual([]);
 });
 
-test('getTree returns TaskView with computed fields', async () => {
+test("getTree returns TaskView with computed fields", async () => {
   const repo = makeRepo();
   const service = createTaskService(repo);
-  await service.create('Buy milk', '', null);
+  await service.create("Buy milk", "", null);
   const [task] = await service.getTree();
-  expect(task!.done_class).toBe('');
-  expect(task!.done_js).toBe('false');
-  expect(task!.parent_list_id).toBe('task-list-root');
-  expect(task!.parent_id_str).toBe('');
+  expect(task!.done_class).toBe("");
+  expect(task!.done_js).toBe("false");
+  expect(task!.parent_list_id).toBe("task-list-root");
+  expect(task!.parent_id_str).toBe("");
   expect(task!.children).toEqual([]);
   expect(task!.children_count).toBe(0);
   expect(task!.done_children).toBe(0);
 });
 
-test('getTree nests children under parent', async () => {
+test("getTree nests children under parent", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Parent', description: '', done: false, created_at: '' },
-    { id: 2, parent_id: 1, title: 'Child', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Parent", description: "", done: false, created_at: "" },
+    { id: 2, parent_id: 1, title: "Child", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   const tree = await service.getTree();
   expect(tree).toHaveLength(1);
   expect(tree[0]!.children).toHaveLength(1);
-  expect(tree[0]!.children[0]!.title).toBe('Child');
+  expect(tree[0]!.children[0]!.title).toBe("Child");
   expect(tree[0]!.children_count).toBe(1);
 });
 
-test('getTree counts done children', async () => {
+test("getTree counts done children", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Parent', description: '', done: false, created_at: '' },
-    { id: 2, parent_id: 1, title: 'Done child', description: '', done: true, created_at: '' },
-    { id: 3, parent_id: 1, title: 'Undone child', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Parent", description: "", done: false, created_at: "" },
+    { id: 2, parent_id: 1, title: "Done child", description: "", done: true, created_at: "" },
+    { id: 3, parent_id: 1, title: "Undone child", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   const [parent] = await service.getTree();
@@ -574,34 +587,34 @@ test('getTree counts done children', async () => {
   expect(parent!.children_count).toBe(2);
 });
 
-test('done task has done_class and done_js set', async () => {
+test("done task has done_class and done_js set", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Task', description: '', done: true, created_at: '' },
+    { id: 1, parent_id: null, title: "Task", description: "", done: true, created_at: "" },
   ]);
   const service = createTaskService(repo);
   const [task] = await service.getTree();
-  expect(task!.done_class).toBe('is-done');
-  expect(task!.done_js).toBe('true');
+  expect(task!.done_class).toBe("is-done");
+  expect(task!.done_js).toBe("true");
 });
 
-test('getById returns null when not found', async () => {
+test("getById returns null when not found", async () => {
   const service = createTaskService(makeRepo());
   expect(await service.getById(99)).toBeNull();
 });
 
-test('toggle delegates to repository', async () => {
+test("toggle delegates to repository", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Task', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Task", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   await service.toggle(1);
   expect((await service.getById(1))!.done).toBe(true);
 });
 
-test('remove deletes task and descendants', async () => {
+test("remove deletes task and descendants", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Parent', description: '', done: false, created_at: '' },
-    { id: 2, parent_id: 1, title: 'Child', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Parent", description: "", done: false, created_at: "" },
+    { id: 2, parent_id: 1, title: "Child", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   await service.remove(1);
@@ -620,9 +633,9 @@ Expected: FAIL — `Cannot find module './service'`
 - [ ] **Step 3: Criar src/features/tasks/service.ts**
 
 ```ts
-import type { Task, TaskView } from './types';
-import { listId } from './types';
-import type { TaskRepository } from './repository';
+import type { Task, TaskView } from "./types";
+import { listId } from "./types";
+import type { TaskRepository } from "./repository";
 
 export interface TaskService {
   getTree(parentId?: number | null): Promise<TaskView[]>;
@@ -643,15 +656,15 @@ export function createTaskService(repo: TaskRepository): TaskService {
         return {
           ...task,
           done: Boolean(task.done),
-          done_class: task.done ? 'is-done' : '',
-          done_js: task.done ? 'true' : 'false',
+          done_class: task.done ? "is-done" : "",
+          done_js: task.done ? "true" : "false",
           parent_list_id: listId(parentId),
-          parent_id_str: parentId !== null ? String(parentId) : '',
+          parent_id_str: parentId !== null ? String(parentId) : "",
           children,
           children_count: count,
           done_children: doneCount,
         };
-      })
+      }),
     );
   }
 
@@ -685,6 +698,7 @@ git commit -m "feat: add task service with recursive tree builder"
 ## Task 6: Shared Render
 
 **Files:**
+
 - Create: `src/shared/render.ts`
 - Create: `src/shared/render.test.ts`
 
@@ -693,27 +707,31 @@ git commit -m "feat: add task service with recursive tree builder"
 Criar `src/shared/render.test.ts`:
 
 ```ts
-import { test, expect } from 'bun:test';
-import { renderFragment } from './render';
+import { test, expect } from "bun:test";
+import { renderFragment } from "./render";
 
-test('renderFragment renders template with data', () => {
-  const result = renderFragment('Hello {{name}}!', { name: 'World' });
-  expect(result).toBe('Hello World!');
+test("renderFragment renders template with data", () => {
+  const result = renderFragment("Hello {{name}}!", { name: "World" });
+  expect(result).toBe("Hello World!");
 });
 
-test('renderFragment resolves extra partials', () => {
-  const result = renderFragment('{{> greeting}} {{name}}!', { name: 'World' }, { greeting: 'Hello' });
-  expect(result).toBe('Hello World!');
+test("renderFragment resolves extra partials", () => {
+  const result = renderFragment(
+    "{{> greeting}} {{name}}!",
+    { name: "World" },
+    { greeting: "Hello" },
+  );
+  expect(result).toBe("Hello World!");
 });
 
-test('renderFragment escapes HTML in data by default', () => {
-  const result = renderFragment('{{value}}', { value: '<b>bold</b>' });
-  expect(result).toBe('&lt;b&gt;bold&lt;/b&gt;');
+test("renderFragment escapes HTML in data by default", () => {
+  const result = renderFragment("{{value}}", { value: "<b>bold</b>" });
+  expect(result).toBe("&lt;b&gt;bold&lt;/b&gt;");
 });
 
-test('renderFragment renders unescaped HTML with triple mustache', () => {
-  const result = renderFragment('{{{value}}}', { value: '<b>bold</b>' });
-  expect(result).toBe('<b>bold</b>');
+test("renderFragment renders unescaped HTML with triple mustache", () => {
+  const result = renderFragment("{{{value}}}", { value: "<b>bold</b>" });
+  expect(result).toBe("<b>bold</b>");
 });
 ```
 
@@ -728,12 +746,12 @@ Expected: FAIL — `Cannot find module './render'`
 - [ ] **Step 3: Criar src/shared/render.ts**
 
 ```ts
-import Mustache from 'mustache';
+import Mustache from "mustache";
 
-import shell from '../core/layout/shell.mustache' with { type: 'text' };
-import sidebar from '../core/layout/sidebar.mustache' with { type: 'text' };
-import progressBar from './components/progress-bar.mustache' with { type: 'text' };
-import inlineForm from './components/inline-form.mustache' with { type: 'text' };
+import shell from "../core/layout/shell.mustache" with { type: "text" };
+import sidebar from "../core/layout/sidebar.mustache" with { type: "text" };
+import progressBar from "./components/progress-bar.mustache" with { type: "text" };
+import inlineForm from "./components/inline-form.mustache" with { type: "text" };
 
 const SHARED_PARTIALS: Record<string, string> = {
   sidebar,
@@ -744,7 +762,7 @@ const SHARED_PARTIALS: Record<string, string> = {
 export function renderFragment(
   template: string,
   data: object,
-  partials: Record<string, string> = {}
+  partials: Record<string, string> = {},
 ): string {
   return Mustache.render(template, data, { ...SHARED_PARTIALS, ...partials });
 }
@@ -753,10 +771,14 @@ export function renderPage(
   template: string,
   data: object,
   pageTitle: string,
-  partials: Record<string, string> = {}
+  partials: Record<string, string> = {},
 ): string {
   const content = renderFragment(template, data, partials);
-  return Mustache.render(shell, { page_title: pageTitle, content }, { ...SHARED_PARTIALS, ...partials });
+  return Mustache.render(
+    shell,
+    { page_title: pageTitle, content },
+    { ...SHARED_PARTIALS, ...partials },
+  );
 }
 ```
 
@@ -782,6 +804,7 @@ git commit -m "feat: add shared render functions"
 ## Task 7: Core Layout Files
 
 **Files:**
+
 - Create: `src/core/layout/shell.mustache`
 - Create: `src/core/layout/sidebar.mustache`
 - Create: `src/core/layout/theme.css`
@@ -877,52 +900,120 @@ git commit -m "feat: add shared render functions"
 - [ ] **Step 4: Criar src/core/layout/app.css**
 
 ```css
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
   background: var(--color-bg);
   color: var(--color-text);
   font-size: var(--font-md);
   line-height: 1.5;
 }
 
-[x-cloak] { display: none !important; }
+[x-cloak] {
+  display: none !important;
+}
 
 /* Alpine transitions — subtree expand/collapse */
-.subtree-enter, .subtree-leave { transition: opacity 0.2s ease, transform 0.2s ease, max-height 0.25s ease; overflow: hidden; }
-.subtree-enter-start, .subtree-leave-end { opacity: 0; transform: translateY(-6px); }
-.subtree-enter-end, .subtree-leave-start { opacity: 1; transform: translateY(0); }
+.subtree-enter,
+.subtree-leave {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    max-height 0.25s ease;
+  overflow: hidden;
+}
+.subtree-enter-start,
+.subtree-leave-end {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+.subtree-enter-end,
+.subtree-leave-start {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* Alpine transitions — inline forms */
-.form-enter, .form-leave { transition: opacity 0.15s ease, transform 0.15s ease; }
-.form-enter-start, .form-leave-end { opacity: 0; transform: translateY(-4px); }
-.form-enter-end, .form-leave-start { opacity: 1; transform: translateY(0); }
+.form-enter,
+.form-leave {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.form-enter-start,
+.form-leave-end {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.form-enter-end,
+.form-leave-start {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 /* HTMX — new items appear */
 @keyframes taskIn {
-  from { opacity: 0; transform: translateX(-6px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
-.task-item { animation: taskIn 0.18s ease-out both; }
+.task-item {
+  animation: taskIn 0.18s ease-out both;
+}
 
 /* Checkbox check icon transition */
-.check-enter, .check-leave { transition: opacity 0.12s ease, transform 0.12s ease; }
-.check-enter-start, .check-leave-end { opacity: 0; transform: scale(0.4); }
-.check-enter-end, .check-leave-start { opacity: 1; transform: scale(1); }
+.check-enter,
+.check-leave {
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+.check-enter-start,
+.check-leave-end {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.check-enter-end,
+.check-leave-start {
+  opacity: 1;
+  transform: scale(1);
+}
 
 /* Checkbox bounce on check */
 @keyframes checkBounce {
-  0%   { transform: scale(1); }
-  35%  { transform: scale(1.3); }
-  65%  { transform: scale(0.88); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.3);
+  }
+  65% {
+    transform: scale(0.88);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
-.btn-check.bounce { animation: checkBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.btn-check.bounce {
+  animation: checkBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
 /* Layout */
-.app { display: flex; min-height: 100vh; }
+.app {
+  display: flex;
+  min-height: 100vh;
+}
 
 .sidebar {
   width: 224px;
@@ -947,15 +1038,23 @@ body {
 }
 
 .brand-icon {
-  width: 28px; height: 28px;
+  width: 28px;
+  height: 28px;
   background: var(--color-primary);
   border-radius: 7px;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #fff;
   font-size: var(--font-md);
 }
 
-.sidebar-nav { padding: 0 var(--space-2); display: flex; flex-direction: column; gap: 2px; }
+.sidebar-nav {
+  padding: 0 var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .nav-link {
   display: block;
@@ -966,10 +1065,21 @@ body {
   font-size: var(--font-base);
   font-weight: 500;
 }
-.nav-link:hover { background: var(--color-border-light); color: var(--color-text); }
-.nav-link.active { background: var(--color-primary-bg); color: var(--color-primary); }
+.nav-link:hover {
+  background: var(--color-border-light);
+  color: var(--color-text);
+}
+.nav-link.active {
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+}
 
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
 .main-header {
   padding: var(--space-7) var(--space-10) var(--space-5);
@@ -987,36 +1097,61 @@ body {
   letter-spacing: -0.02em;
 }
 
-.main-body { padding: var(--space-6) var(--space-10); flex: 1; }
+.main-body {
+  padding: var(--space-6) var(--space-10);
+  flex: 1;
+}
 
 /* Buttons */
 .btn-primary {
-  background: var(--color-primary); color: #fff;
-  border: none; padding: 6px 14px;
-  border-radius: var(--radius-sm); cursor: pointer;
-  font-size: var(--font-base); font-weight: 500;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--font-base);
+  font-weight: 500;
 }
-.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
 
 .btn-ghost {
-  background: none; color: var(--color-muted);
+  background: none;
+  color: var(--color-muted);
   border: 1px solid var(--color-border);
-  padding: 6px 14px; border-radius: var(--radius-sm);
-  cursor: pointer; font-size: var(--font-base);
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--font-base);
 }
-.btn-ghost:hover { background: var(--color-border-light); }
+.btn-ghost:hover {
+  background: var(--color-border-light);
+}
 
 .btn-icon {
-  background: none; border: none;
-  cursor: pointer; color: var(--color-subtle);
-  padding: var(--space-1) 6px; border-radius: var(--radius-xs);
-  display: flex; align-items: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-subtle);
+  padding: var(--space-1) 6px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
 }
-.btn-icon:hover { background: var(--color-border-light); color: #334155; }
-.btn-danger:hover { color: var(--color-danger) !important; }
+.btn-icon:hover {
+  background: var(--color-border-light);
+  color: #334155;
+}
+.btn-danger:hover {
+  color: var(--color-danger) !important;
+}
 
 .btn-add-root {
-  display: flex; align-items: center; gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   background: none;
   border: 1.5px dashed var(--color-border);
   color: var(--color-muted);
@@ -1026,13 +1161,24 @@ body {
   font-size: var(--font-base);
   margin-bottom: var(--space-5);
 }
-.btn-add-root:hover { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-bg); }
+.btn-add-root:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
 
 /* Forms */
-.form-btns { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.form-btns {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
 
-.root-form, .inline-form {
-  display: flex; flex-direction: column; gap: 6px;
+.root-form,
+.inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .root-form {
   background: var(--color-surface);
@@ -1062,8 +1208,14 @@ body {
 }
 
 /* Task list & items */
-.task-list { list-style: none; margin: 0; padding: 0; }
-.task-item { position: relative; }
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.task-item {
+  position: relative;
+}
 
 .task-row {
   display: flex;
@@ -1074,52 +1226,116 @@ body {
   cursor: pointer;
   user-select: none;
 }
-.task-row:active { background: var(--color-border-light); }
-.btn-expand, .btn-check { margin-top: 1px; }
-.btn-expand-placeholder { width: 24px; flex-shrink: 0; }
-.task-row:hover { background: var(--color-surface); }
-.task-row:hover .task-actions { opacity: 1; }
+.task-row:active {
+  background: var(--color-border-light);
+}
+.btn-expand,
+.btn-check {
+  margin-top: 1px;
+}
+.btn-expand-placeholder {
+  width: 24px;
+  flex-shrink: 0;
+}
+.task-row:hover {
+  background: var(--color-surface);
+}
+.task-row:hover .task-actions {
+  opacity: 1;
+}
 
 .btn-expand {
-  background: none; border: none;
-  cursor: pointer; color: var(--color-subtle);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-subtle);
   padding: 1px 5px;
   font-size: var(--font-lg);
   line-height: 1;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.1s;
+  transition:
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 0.1s;
   flex-shrink: 0;
   border-radius: var(--radius-xs);
 }
-.btn-expand.rotated { transform: rotate(90deg); }
-.btn-expand:hover { background: var(--color-border-light); color: #334155; }
+.btn-expand.rotated {
+  transform: rotate(90deg);
+}
+.btn-expand:hover {
+  background: var(--color-border-light);
+  color: #334155;
+}
 
 .btn-check {
-  width: 18px; height: 18px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid var(--color-border);
   background: var(--color-bg);
   cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
 }
-.btn-check:disabled { cursor: wait; opacity: 0.7; }
-.btn-check.is-checked { background: var(--color-primary); border-color: var(--color-primary); }
-.btn-check:not(.is-checked):hover { border-color: var(--color-primary); transform: scale(1.1); }
+.btn-check:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+.btn-check.is-checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.btn-check:not(.is-checked):hover {
+  border-color: var(--color-primary);
+  transform: scale(1.1);
+}
 
-.task-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
-.task-title { font-size: var(--font-md); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s, text-decoration 0.2s; }
-.task-desc { font-size: var(--font-sm); color: var(--color-subtle); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.is-done .task-title { text-decoration: line-through; color: var(--color-subtle); }
+.task-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+}
+.task-title {
+  font-size: var(--font-md);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    color 0.2s,
+    text-decoration 0.2s;
+}
+.task-desc {
+  font-size: var(--font-sm);
+  color: var(--color-subtle);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.is-done .task-title {
+  text-decoration: line-through;
+  color: var(--color-subtle);
+}
 
 /* Progress row */
 .task-progress-row {
-  display: flex; align-items: center; gap: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: 3px 6px 5px calc(8px + 18px + 18px + 8px);
 }
 .subtask-count {
-  font-size: var(--font-xs); font-weight: 500;
+  font-size: var(--font-xs);
+  font-weight: 500;
   color: var(--color-primary);
   background: var(--color-primary-bg);
   padding: 1px var(--space-2);
@@ -1139,13 +1355,19 @@ body {
   height: 100%;
   background: var(--color-primary);
   border-radius: var(--radius-full);
-  transition: width 0.45s cubic-bezier(0.34, 1.2, 0.64, 1), background 0.4s ease;
+  transition:
+    width 0.45s cubic-bezier(0.34, 1.2, 0.64, 1),
+    background 0.4s ease;
   min-width: 0;
 }
-.progress-fill.is-complete { background: var(--color-success); }
+.progress-fill.is-complete {
+  background: var(--color-success);
+}
 
 .task-actions {
-  display: flex; align-items: center; gap: 1px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
   opacity: 0;
   transition: opacity 0.1s;
   flex-shrink: 0;
@@ -1162,8 +1384,14 @@ body {
   padding: 48px 0;
   color: var(--color-subtle);
 }
-.empty-state svg { margin-bottom: var(--space-3); opacity: 0.4; }
-.empty-state p { margin: 0; font-size: var(--font-md); }
+.empty-state svg {
+  margin-bottom: var(--space-3);
+  opacity: 0.4;
+}
+.empty-state p {
+  margin: 0;
+  font-size: var(--font-md);
+}
 ```
 
 - [ ] **Step 5: Commit**
@@ -1178,6 +1406,7 @@ git commit -m "feat: add layout shell, sidebar, theme and app styles"
 ## Task 8: Shared Component Partials
 
 **Files:**
+
 - Create: `src/shared/components/progress-bar.mustache`
 - Create: `src/shared/components/inline-form.mustache`
 
@@ -1226,6 +1455,7 @@ git commit -m "feat: add shared component partials"
 ## Task 9: Task Templates
 
 **Files:**
+
 - Create: `src/features/tasks/templates/task-item.mustache`
 - Create: `src/features/tasks/templates/task-list.mustache`
 - Create: `src/features/tasks/templates/page.mustache`
@@ -1380,19 +1610,20 @@ git commit -m "feat: add task mustache templates"
 ## Task 10: Task Routes
 
 **Files:**
+
 - Create: `src/features/tasks/routes.ts`
 
 - [ ] **Step 1: Criar src/features/tasks/routes.ts**
 
 ```ts
-import { Hono } from 'hono';
-import type { TaskService } from './service';
-import { listId } from './types';
-import { renderFragment, renderPage } from '../../shared/render';
+import { Hono } from "hono";
+import type { TaskService } from "./service";
+import { listId } from "./types";
+import { renderFragment, renderPage } from "../../shared/render";
 
-import pageTemplate from './templates/page.mustache' with { type: 'text' };
-import taskListTemplate from './templates/task-list.mustache' with { type: 'text' };
-import taskItemTemplate from './templates/task-item.mustache' with { type: 'text' };
+import pageTemplate from "./templates/page.mustache" with { type: "text" };
+import taskListTemplate from "./templates/task-list.mustache" with { type: "text" };
+import taskItemTemplate from "./templates/task-item.mustache" with { type: "text" };
 
 const TASK_PARTIALS = { task_item: taskItemTemplate };
 
@@ -1401,36 +1632,38 @@ function renderTaskList(parentId: number | null, tasks: object[]): string {
 }
 
 export function registerTaskRoutes(app: Hono, service: TaskService): void {
-  app.get('/', async (c) => {
+  app.get("/", async (c) => {
     const tasks = await service.getTree();
     const taskListHtml = renderTaskList(null, tasks);
-    return c.html(renderPage(pageTemplate, { task_list_html: taskListHtml }, 'Tarefas', TASK_PARTIALS));
+    return c.html(
+      renderPage(pageTemplate, { task_list_html: taskListHtml }, "Tarefas", TASK_PARTIALS),
+    );
   });
 
-  app.post('/tasks', async (c) => {
+  app.post("/tasks", async (c) => {
     const body = await c.req.parseBody();
-    const title = String(body['title'] ?? '').trim();
-    const description = String(body['description'] ?? '').trim();
-    const rawParentId = body['parent_id'];
+    const title = String(body["title"] ?? "").trim();
+    const description = String(body["description"] ?? "").trim();
+    const rawParentId = body["parent_id"];
     const parentId = rawParentId ? Number(rawParentId) : null;
 
-    if (!title) return c.text('Title required', 400);
+    if (!title) return c.text("Title required", 400);
 
     await service.create(title, description, parentId);
     const tasks = await service.getTree(parentId);
     return c.html(renderTaskList(parentId, tasks));
   });
 
-  app.post('/tasks/:id/toggle', async (c) => {
-    const id = Number(c.req.param('id'));
+  app.post("/tasks/:id/toggle", async (c) => {
+    const id = Number(c.req.param("id"));
     await service.toggle(id);
-    return c.text('', 200);
+    return c.text("", 200);
   });
 
-  app.post('/tasks/:id/delete', async (c) => {
-    const id = Number(c.req.param('id'));
+  app.post("/tasks/:id/delete", async (c) => {
+    const id = Number(c.req.param("id"));
     const task = await service.getById(id);
-    if (!task) return c.text('Not found', 404);
+    if (!task) return c.text("Not found", 404);
 
     const parentId = task.parent_id;
     await service.remove(id);
@@ -1452,26 +1685,27 @@ git commit -m "feat: add task routes"
 ## Task 11: Wire index.ts
 
 **Files:**
+
 - Modify: `index.ts`
 - Delete: `src/db.ts`, `src/templates.ts`
 
 - [ ] **Step 1: Reescrever index.ts**
 
 ```ts
-import { Hono } from 'hono';
-import { createDbClient } from './src/core/db/client';
-import type { AppContext } from './src/core/db/context';
-import { createTaskRepository } from './src/features/tasks/repository';
-import { createTaskService } from './src/features/tasks/service';
-import { registerTaskRoutes } from './src/features/tasks/routes';
+import { Hono } from "hono";
+import { createDbClient } from "./src/core/db/client";
+import type { AppContext } from "./src/core/db/context";
+import { createTaskRepository } from "./src/features/tasks/repository";
+import { createTaskService } from "./src/features/tasks/service";
+import { registerTaskRoutes } from "./src/features/tasks/routes";
 
-import themeCSS from './src/core/layout/theme.css' with { type: 'text' };
-import appCSS from './src/core/layout/app.css' with { type: 'text' };
+import themeCSS from "./src/core/layout/theme.css" with { type: "text" };
+import appCSS from "./src/core/layout/app.css" with { type: "text" };
 
 const app = new Hono();
 
-app.get('/theme.css', (c) => new Response(themeCSS, { headers: { 'Content-Type': 'text/css' } }));
-app.get('/app.css', (c) => new Response(appCSS, { headers: { 'Content-Type': 'text/css' } }));
+app.get("/theme.css", (c) => new Response(themeCSS, { headers: { "Content-Type": "text/css" } }));
+app.get("/app.css", (c) => new Response(appCSS, { headers: { "Content-Type": "text/css" } }));
 
 const ctx: AppContext = { db: createDbClient() };
 const repo = createTaskRepository(ctx);
@@ -1483,7 +1717,7 @@ export default app;
 
 if (import.meta.main) {
   Bun.serve({ fetch: app.fetch, port: 3000 });
-  console.log('Server running at http://localhost:3000');
+  console.log("Server running at http://localhost:3000");
 }
 ```
 
@@ -1500,6 +1734,7 @@ bun run dev
 ```
 
 Abrir `http://localhost:3000` e verificar:
+
 - Página carrega com sidebar e layout corretos
 - CSS de tema e app são servidos em `/theme.css` e `/app.css`
 - É possível criar uma tarefa root
@@ -1528,6 +1763,7 @@ git commit -m "feat: wire up feature modules and remove legacy files"
 ## Task 12: Technical Decisions Record
 
 **Files:**
+
 - Create: `docs/RECORD-OF-TECHNICAL-DECISIONS.md`
 
 - [ ] **Step 1: Criar docs/RECORD-OF-TECHNICAL-DECISIONS.md**
@@ -1535,14 +1771,14 @@ git commit -m "feat: wire up feature modules and remove legacy files"
 ```markdown
 # Record of Technical Decisions
 
-| # | Decisão | Alternativa considerada | Motivo da escolha | Impacto |
-|---|---|---|---|---|
-| 1 | **Import estático de templates Mustache** com `import template from './file.mustache' with { type: 'text' }` | `Bun.file('./file.mustache').text()` lido no startup | O Bun inlina o conteúdo do arquivo como string diretamente no bundle em **build time** — zero I/O em runtime. `Bun.file()` é lazy e envolve leitura de disco mesmo com cache do OS. Para templates que nunca mudam em runtime, o import estático elimina completamente a latência de disco por request. | Templates disponíveis instantaneamente, sem overhead de I/O por request. Bundle maior, mas sem custo em produção. |
-| 2 | **`export default app`** sem adapter ou `@hono/node-server` | `@hono/node-server`, `@hono/vercel` adapter | Vercel com runtime Bun segue o padrão WinterTC (fetch handler). Hono implementa essa interface nativamente — `app.fetch` é um handler `(Request) => Response`. Nenhum adapter necessário. | Menos dependências, deploy mais simples, startup mais rápido. |
-| 3 | **libSQL / Turso** em vez de D1 | Cloudflare D1 | Migração para Vercel + Bun elimina o acesso ao D1 (ligado ao Cloudflare Workers). libSQL é compatível com SQLite, suporta arquivo local em dev e URL remota em produção sem mudar o código. | Desenvolvimento local com arquivo `.db` real, sem emulação. Produção via Turso. |
-| 4 | **Vercel + Bun** em vez de Cloudflare Workers | Cloudflare Workers | Workers tem filesystem restrito (impede leitura de `.mustache` em runtime) e usa runtime próprio (sem Bun). Vercel + Bun permite filesystem nativo, import estático de templates e `bun test` para testes. | Arquitetura mais simples, melhor DX, suporte a bun:test. |
-| 5 | **AppContext como objeto nomeado** (`{ db, kv? }`) em vez de parâmetros posicionais | `createRepository(db, kv, cache)` | Parâmetros posicionais quebram a assinatura toda vez que um novo store é adicionado. O objeto `AppContext` cresce sem breaking changes — adicionar `kv` não exige tocar em nenhum repositório que não o usa. | Extensível sem refatoração ao adicionar Redis, KV ou outros stores. |
-| 6 | **CSS custom properties** (variáveis) em vez de valores hardcoded | Valores fixos como `#3b82f6` espalhados no CSS | Um único arquivo `theme.css` define todos os tokens. Mudar o tema inteiro (cores, espaçamentos, raios) requer editar apenas as variáveis — sem busca global no CSS. Prepara o terreno para modo escuro ou temas alternativos. | Consistência visual garantida, mudança de tema em um lugar só. |
+| #   | Decisão                                                                                                      | Alternativa considerada                              | Motivo da escolha                                                                                                                                                                                                                                                                                       | Impacto                                                                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | **Import estático de templates Mustache** com `import template from './file.mustache' with { type: 'text' }` | `Bun.file('./file.mustache').text()` lido no startup | O Bun inlina o conteúdo do arquivo como string diretamente no bundle em **build time** — zero I/O em runtime. `Bun.file()` é lazy e envolve leitura de disco mesmo com cache do OS. Para templates que nunca mudam em runtime, o import estático elimina completamente a latência de disco por request. | Templates disponíveis instantaneamente, sem overhead de I/O por request. Bundle maior, mas sem custo em produção. |
+| 2   | **`export default app`** sem adapter ou `@hono/node-server`                                                  | `@hono/node-server`, `@hono/vercel` adapter          | Vercel com runtime Bun segue o padrão WinterTC (fetch handler). Hono implementa essa interface nativamente — `app.fetch` é um handler `(Request) => Response`. Nenhum adapter necessário.                                                                                                               | Menos dependências, deploy mais simples, startup mais rápido.                                                     |
+| 3   | **libSQL / Turso** em vez de D1                                                                              | Cloudflare D1                                        | Migração para Vercel + Bun elimina o acesso ao D1 (ligado ao Cloudflare Workers). libSQL é compatível com SQLite, suporta arquivo local em dev e URL remota em produção sem mudar o código.                                                                                                             | Desenvolvimento local com arquivo `.db` real, sem emulação. Produção via Turso.                                   |
+| 4   | **Vercel + Bun** em vez de Cloudflare Workers                                                                | Cloudflare Workers                                   | Workers tem filesystem restrito (impede leitura de `.mustache` em runtime) e usa runtime próprio (sem Bun). Vercel + Bun permite filesystem nativo, import estático de templates e `bun test` para testes.                                                                                              | Arquitetura mais simples, melhor DX, suporte a bun:test.                                                          |
+| 5   | **AppContext como objeto nomeado** (`{ db, kv? }`) em vez de parâmetros posicionais                          | `createRepository(db, kv, cache)`                    | Parâmetros posicionais quebram a assinatura toda vez que um novo store é adicionado. O objeto `AppContext` cresce sem breaking changes — adicionar `kv` não exige tocar em nenhum repositório que não o usa.                                                                                            | Extensível sem refatoração ao adicionar Redis, KV ou outros stores.                                               |
+| 6   | **CSS custom properties** (variáveis) em vez de valores hardcoded                                            | Valores fixos como `#3b82f6` espalhados no CSS       | Um único arquivo `theme.css` define todos os tokens. Mudar o tema inteiro (cores, espaçamentos, raios) requer editar apenas as variáveis — sem busca global no CSS. Prepara o terreno para modo escuro ou temas alternativos.                                                                           | Consistência visual garantida, mudança de tema em um lugar só.                                                    |
 ```
 
 - [ ] **Step 2: Commit**
@@ -1557,6 +1793,7 @@ git commit -m "docs: add record of technical decisions"
 ## Self-Review
 
 **Cobertura da spec:**
+
 - ✅ Estrutura de pastas feature modules — Tasks 1–12
 - ✅ Migração Vercel + Bun — Task 1
 - ✅ libSQL client + migrations — Task 2
@@ -1570,11 +1807,12 @@ git commit -m "docs: add record of technical decisions"
 - ✅ Routes com HTMX swap map — Task 10
 - ✅ Wiring DI + CSS estático + export default — Task 11
 - ✅ RECORD-OF-TECHNICAL-DECISIONS.md — Task 12
-- ✅ .gitignore com *.db e .env.local — Task 1
+- ✅ .gitignore com \*.db e .env.local — Task 1
 - ✅ Remoção de wrangler — Task 1
 - ✅ CSS com custom properties — Task 7
 
 **Consistência de tipos:**
+
 - `listId(parentId)` definido em `types.ts` (Task 3) e usado em `routes.ts` (Task 10) ✅
 - `AppContext` definido em `context.ts` (Task 2) e usado em `repository.ts` (Task 4) e `index.ts` (Task 11) ✅
 - `TaskService` interface definida em `service.ts` (Task 5) e consumida em `routes.ts` (Task 10) ✅

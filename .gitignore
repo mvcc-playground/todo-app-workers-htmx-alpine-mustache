@@ -33,3 +33,6 @@ report.*.*.*.*.json
 
 # Finder (MacOS) folder config
 .DS_Store
+
+# SQLite databases
+*.db

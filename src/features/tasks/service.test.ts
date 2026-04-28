@@ -1,7 +1,7 @@
-import { test, expect } from 'bun:test';
-import { createTaskService } from './service';
-import type { TaskRepository } from './repository';
-import type { Task } from './types';
+import { test, expect } from "bun:test";
+import { createTaskService } from "./service";
+import type { TaskRepository } from "./repository";
+import type { Task } from "./types";
 
 function makeRepo(initial: Task[] = []): TaskRepository {
   const store: Task[] = [...initial];
@@ -15,7 +15,14 @@ function makeRepo(initial: Task[] = []): TaskRepository {
       return store.find((t) => t.id === id) ?? null;
     },
     async insert(title, description, parentId) {
-      store.push({ id: nextId++, parent_id: parentId, title, description, done: false, created_at: new Date().toISOString() });
+      store.push({
+        id: nextId++,
+        parent_id: parentId,
+        title,
+        description,
+        done: false,
+        created_at: new Date().toISOString(),
+      });
     },
     async toggleDone(id) {
       const t = store.find((t) => t.id === id);
@@ -34,43 +41,43 @@ function makeRepo(initial: Task[] = []): TaskRepository {
   };
 }
 
-test('getTree returns empty array when no tasks', async () => {
+test("getTree returns empty array when no tasks", async () => {
   const service = createTaskService(makeRepo());
   expect(await service.getTree()).toEqual([]);
 });
 
-test('getTree returns TaskView with computed fields', async () => {
+test("getTree returns TaskView with computed fields", async () => {
   const repo = makeRepo();
   const service = createTaskService(repo);
-  await service.create('Buy milk', '', null);
+  await service.create("Buy milk", "", null);
   const [task] = await service.getTree();
-  expect(task!.done_class).toBe('');
-  expect(task!.done_js).toBe('false');
-  expect(task!.parent_list_id).toBe('task-list-root');
-  expect(task!.parent_id_str).toBe('');
+  expect(task!.done_class).toBe("");
+  expect(task!.done_js).toBe("false");
+  expect(task!.parent_list_id).toBe("task-list-root");
+  expect(task!.parent_id_str).toBe("");
   expect(task!.children).toEqual([]);
   expect(task!.children_count).toBe(0);
   expect(task!.done_children).toBe(0);
 });
 
-test('getTree nests children under parent', async () => {
+test("getTree nests children under parent", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Parent', description: '', done: false, created_at: '' },
-    { id: 2, parent_id: 1, title: 'Child', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Parent", description: "", done: false, created_at: "" },
+    { id: 2, parent_id: 1, title: "Child", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   const tree = await service.getTree();
   expect(tree).toHaveLength(1);
   expect(tree[0]!.children).toHaveLength(1);
-  expect(tree[0]!.children[0]!.title).toBe('Child');
+  expect(tree[0]!.children[0]!.title).toBe("Child");
   expect(tree[0]!.children_count).toBe(1);
 });
 
-test('getTree counts done children', async () => {
+test("getTree counts done children", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Parent', description: '', done: false, created_at: '' },
-    { id: 2, parent_id: 1, title: 'Done child', description: '', done: true, created_at: '' },
-    { id: 3, parent_id: 1, title: 'Undone child', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Parent", description: "", done: false, created_at: "" },
+    { id: 2, parent_id: 1, title: "Done child", description: "", done: true, created_at: "" },
+    { id: 3, parent_id: 1, title: "Undone child", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   const [parent] = await service.getTree();
@@ -78,34 +85,34 @@ test('getTree counts done children', async () => {
   expect(parent!.children_count).toBe(2);
 });
 
-test('done task has done_class and done_js set', async () => {
+test("done task has done_class and done_js set", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Task', description: '', done: true, created_at: '' },
+    { id: 1, parent_id: null, title: "Task", description: "", done: true, created_at: "" },
   ]);
   const service = createTaskService(repo);
   const [task] = await service.getTree();
-  expect(task!.done_class).toBe('is-done');
-  expect(task!.done_js).toBe('true');
+  expect(task!.done_class).toBe("is-done");
+  expect(task!.done_js).toBe("true");
 });
 
-test('getById returns null when not found', async () => {
+test("getById returns null when not found", async () => {
   const service = createTaskService(makeRepo());
   expect(await service.getById(99)).toBeNull();
 });
 
-test('toggle delegates to repository', async () => {
+test("toggle delegates to repository", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Task', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Task", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   await service.toggle(1);
   expect((await service.getById(1))!.done).toBe(true);
 });
 
-test('remove deletes task and descendants', async () => {
+test("remove deletes task and descendants", async () => {
   const repo = makeRepo([
-    { id: 1, parent_id: null, title: 'Parent', description: '', done: false, created_at: '' },
-    { id: 2, parent_id: 1, title: 'Child', description: '', done: false, created_at: '' },
+    { id: 1, parent_id: null, title: "Parent", description: "", done: false, created_at: "" },
+    { id: 2, parent_id: 1, title: "Child", description: "", done: false, created_at: "" },
   ]);
   const service = createTaskService(repo);
   await service.remove(1);

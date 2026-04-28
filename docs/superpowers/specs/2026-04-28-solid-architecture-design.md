@@ -12,6 +12,7 @@ O projeto é um app de to-do com tarefas aninhadas infinitamente. Atualmente rod
 O objetivo é reorganizar para uma arquitetura escalável que suporte a adição futura de auth, users e passkeys, com componentes de template reutilizáveis, sistema de layout/tema consistente, e HTMX fazendo swaps parciais por rota.
 
 **Mudanças de plataforma incluídas neste redesign:**
+
 - Cloudflare Workers → Vercel + Bun
 - D1 → libSQL (Turso em produção, arquivo `.db` local em desenvolvimento)
 
@@ -104,10 +105,10 @@ Ver `docs/RECORD-OF-TECHNICAL-DECISIONS.md` para a decisão técnica detalhada.
 
 ### Dependências
 
-| Ação | Pacote |
-|---|---|
+| Ação      | Pacote           |
+| --------- | ---------------- |
 | Adicionar | `@libsql/client` |
-| Remover | `wrangler` |
+| Remover   | `wrangler`       |
 
 ---
 
@@ -154,8 +155,12 @@ CSS custom properties — fonte única de verdade. Componentes usam variáveis, 
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;
-  --space-4: 16px; --space-6: 24px; --space-8: 32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
 }
 ```
 
@@ -163,12 +168,12 @@ CSS custom properties — fonte única de verdade. Componentes usam variáveis, 
 
 Partials Mustache reutilizáveis por qualquer feature via `{{> component_name}}`.
 
-| Arquivo | O que renderiza |
-|---|---|
-| `button.mustache` | btn-primary, btn-ghost, btn-icon |
-| `form-input.mustache` | input com label e placeholder |
-| `progress-bar.mustache` | barra de progresso Alpine |
-| `inline-form.mustache` | formulário de criação de subtarefa |
+| Arquivo                 | O que renderiza                    |
+| ----------------------- | ---------------------------------- |
+| `button.mustache`       | btn-primary, btn-ghost, btn-icon   |
+| `form-input.mustache`   | input com label e placeholder      |
+| `progress-bar.mustache` | barra de progresso Alpine          |
+| `inline-form.mustache`  | formulário de criação de subtarefa |
 
 ### Funções de render (`src/shared/render.ts`)
 
@@ -177,16 +182,16 @@ Partials Mustache reutilizáveis por qualquer feature via `{{> component_name}}`
 export function renderFragment(
   template: string,
   data: object,
-  partials?: Record<string, string>
-): string
+  partials?: Record<string, string>,
+): string;
 
 // Retorna página completa com shell — para navegação full-page
 export function renderPage(
   template: string,
   data: object,
   pageTitle: string,
-  partials?: Record<string, string>
-): string
+  partials?: Record<string, string>,
+): string;
 ```
 
 ---
@@ -216,7 +221,7 @@ export interface TaskView extends Task {
 }
 
 export const listId = (parentId: number | null): string =>
-  parentId === null ? 'task-list-root' : `task-children-${parentId}`;
+  parentId === null ? "task-list-root" : `task-children-${parentId}`;
 ```
 
 ### Repositório (`repository.ts`)
@@ -225,11 +230,11 @@ export const listId = (parentId: number | null): string =>
 
 ```ts
 export interface TaskRepository {
-  findByParentId(parentId: number | null): Promise<Task[]>
-  findById(id: number): Promise<Task | null>
-  insert(title: string, description: string, parentId: number | null): Promise<void>
-  toggleDone(id: number): Promise<void>
-  deleteWithDescendants(id: number): Promise<void>
+  findByParentId(parentId: number | null): Promise<Task[]>;
+  findById(id: number): Promise<Task | null>;
+  insert(title: string, description: string, parentId: number | null): Promise<void>;
+  toggleDone(id: number): Promise<void>;
+  deleteWithDescendants(id: number): Promise<void>;
 }
 ```
 
@@ -239,11 +244,11 @@ Lógica de negócio: monta `TaskView`, gerencia children recursivos. Não sabe n
 
 ```ts
 export interface TaskService {
-  getTree(parentId?: number | null): Promise<TaskView[]>
-  getById(id: number): Promise<Task | null>
-  create(title: string, description: string, parentId: number | null): Promise<void>
-  toggle(id: number): Promise<void>
-  remove(id: number): Promise<void>
+  getTree(parentId?: number | null): Promise<TaskView[]>;
+  getById(id: number): Promise<Task | null>;
+  create(title: string, description: string, parentId: number | null): Promise<void>;
+  toggle(id: number): Promise<void>;
+  remove(id: number): Promise<void>;
 }
 ```
 
@@ -252,7 +257,7 @@ export interface TaskService {
 Recebe request, chama service, chama render, retorna response. Sem SQL, sem lógica de negócio.
 
 ```ts
-export function registerTaskRoutes(app: Hono, service: TaskService): void
+export function registerTaskRoutes(app: Hono, service: TaskService): void;
 ```
 
 ### Wiring em `index.ts`
@@ -274,22 +279,22 @@ O `AppContext` cresce quando novos stores forem adicionados (KV, cache) sem queb
 
 ### Convenção de IDs swappáveis
 
-| Elemento | ID |
-|---|---|
-| Lista raiz | `task-list-root` |
+| Elemento              | ID                   |
+| --------------------- | -------------------- |
+| Lista raiz            | `task-list-root`     |
 | Lista filha de task N | `task-children-{id}` |
-| Item individual | `task-{id}` |
+| Item individual       | `task-{id}`          |
 
 Novas features seguem o mesmo padrão com seu próprio prefixo (`project-list-root`, etc.).
 
 ### Mapa de rotas
 
-| Método | Rota | Retorna | HTMX target | HTMX swap |
-|---|---|---|---|---|
-| `GET` | `/` | página completa | — | — |
-| `POST` | `/tasks` | `<ul>` da lista pai | `#task-list-root` ou `#task-children-{id}` | `outerHTML` |
-| `POST` | `/tasks/:id/toggle` | `200` vazio | — | — (Alpine gerencia) |
-| `POST` | `/tasks/:id/delete` | `<ul>` da lista pai | `#task-list-root` ou `#task-children-{id}` | `outerHTML` |
+| Método | Rota                | Retorna             | HTMX target                                | HTMX swap           |
+| ------ | ------------------- | ------------------- | ------------------------------------------ | ------------------- |
+| `GET`  | `/`                 | página completa     | —                                          | —                   |
+| `POST` | `/tasks`            | `<ul>` da lista pai | `#task-list-root` ou `#task-children-{id}` | `outerHTML`         |
+| `POST` | `/tasks/:id/toggle` | `200` vazio         | —                                          | — (Alpine gerencia) |
+| `POST` | `/tasks/:id/delete` | `<ul>` da lista pai | `#task-list-root` ou `#task-children-{id}` | `outerHTML`         |
 
 ### Regra para novas features
 
@@ -302,6 +307,7 @@ Novas features seguem o mesmo padrão com seu próprio prefixo (`project-list-ro
 ## Decisões técnicas registradas
 
 Ver `docs/RECORD-OF-TECHNICAL-DECISIONS.md` para detalhes sobre:
+
 - Import estático de templates Mustache com Bun
 - Escolha de libSQL/Turso sobre D1
 - Migração de Cloudflare Workers para Vercel + Bun

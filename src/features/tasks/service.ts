@@ -1,6 +1,6 @@
-import type { Task, TaskView } from './types';
-import { listId } from './types';
-import type { TaskRepository } from './repository';
+import type { Task, TaskView } from "./types";
+import { listId } from "./types";
+import type { TaskRepository } from "./repository";
 
 export interface TaskService {
   getTree(parentId?: number | null): Promise<TaskView[]>;
@@ -21,15 +21,15 @@ export function createTaskService(repo: TaskRepository): TaskService {
         return {
           ...task,
           done: Boolean(task.done),
-          done_class: task.done ? 'is-done' : '',
-          done_js: task.done ? 'true' : 'false',
+          done_class: task.done ? "is-done" : "",
+          done_js: task.done ? "true" : "false",
           parent_list_id: listId(parentId),
-          parent_id_str: parentId !== null ? String(parentId) : '',
+          parent_id_str: parentId !== null ? String(parentId) : "",
           children,
           children_count: count,
           done_children: doneCount,
         };
-      })
+      }),
     );
   }
 

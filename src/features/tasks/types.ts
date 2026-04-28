@@ -18,5 +18,5 @@ export interface TaskView extends Task {
 }
 
 export function listId(parentId: number | null): string {
-  return parentId === null ? 'task-list-root' : `task-children-${parentId}`;
+  return parentId === null ? "task-list-root" : `task-children-${parentId}`;
 }

@@ -1,4 +1,4 @@
-import { createDbClient } from './client';
+import { createDbClient } from "./client";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS tasks (
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 async function migrate() {
   const db = createDbClient();
   await db.execute(SCHEMA);
-  console.log('Migration complete.');
+  console.log("Migration complete.");
 }
 
 await migrate();

@@ -1,0 +1,89 @@
+<li id="task-{{id}}"
+    class="task-item {{done_class}}"
+    data-done="{{done_js}}"
+    x-data="{
+      open: true,
+      showForm: false,
+      toggling: false,
+      done: {{done_js}},
+      doneCount: {{done_children}},
+      totalCount: {{children_count}},
+      get progress() { return this.totalCount > 0 ? Math.round(this.doneCount / this.totalCount * 100) : 0; },
+      async toggle(id) {
+        this.toggling = true;
+        try {
+          window.dispatchEvent(new CustomEvent('task-toggled', { detail: { parentId: '{{parent_id_str}}', isDone: this.done } }));
+          await fetch('/tasks/' + id + '/toggle', { method: 'POST' });
+        } finally {
+          this.toggling = false;
+        }
+      }
+    }"
+    :class="{ 'is-done': done }"
+    :data-done="String(done)"
+    @task-toggled.window="if ($event.detail.parentId === '{{id}}') { doneCount = Math.max(0, Math.min(totalCount, doneCount + ($event.detail.isDone ? 1 : -1))); }"
+    @subtask-changed.window="if ($event.detail.parentId === '{{id}}') { totalCount = Math.max(0, totalCount + $event.detail.delta); doneCount = Math.max(0, Math.min(totalCount, doneCount + ($event.detail.doneDelta || 0))); }">
+
+  <div class="task-row" @click="open = !open">
+    <button type="button" class="btn-expand" :class="{ 'rotated': open }" :aria-expanded="open"
+            x-show="totalCount > 0"
+            @click.stop="open = !open">›</button>
+    <span class="btn-expand-placeholder" x-show="totalCount === 0"></span>
+
+    <button type="button" class="btn-check" :class="{ 'is-checked': done }"
+            :disabled="toggling"
+            @click.stop="
+              if (toggling) return;
+              done = !done;
+              if (done) { $el.classList.remove('bounce'); void $el.offsetWidth; $el.classList.add('bounce'); }
+              toggle({{id}});
+            ">
+      <svg x-show="done" width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           x-transition:enter="check-enter" x-transition:enter-start="check-enter-start" x-transition:enter-end="check-enter-end"
+           x-transition:leave="check-leave" x-transition:leave-start="check-leave-start" x-transition:leave-end="check-leave-end">
+        <polyline points="1,4 4,7 9,1"/>
+      </svg>
+    </button>
+
+    <div class="task-body">
+      <span class="task-title">{{title}}</span>
+      {{#description}}<span class="task-desc">{{description}}</span>{{/description}}
+    </div>
+
+    <div class="task-actions" @click.stop>
+      <button type="button" class="btn-icon" title="Adicionar subtarefa"
+              @click="showForm = !showForm; open = true; $nextTick(() => showForm && $el.closest('.task-item').querySelector('input[name=title]')?.focus())">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/>
+        </svg>
+      </button>
+      <button type="button" class="btn-icon btn-danger" title="Excluir"
+              @click="
+                if (!confirm('Excluir esta tarefa e todas as subtarefas?')) return;
+                const wasDone = $el.closest('.task-item').dataset.done === 'true';
+                htmx.ajax('POST', '/tasks/{{id}}/delete', {
+                  target: '#{{parent_list_id}}',
+                  swap: 'outerHTML',
+                  values: {}
+                }).then(() => {
+                  window.dispatchEvent(new CustomEvent('subtask-changed', { detail: { parentId: '{{parent_id_str}}', delta: -1, doneDelta: wasDone ? -1 : 0 } }));
+                });
+              ">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  {{> progress_bar}}
+
+  <div x-show="open" x-cloak class="task-subtree"
+       x-transition:enter="subtree-enter" x-transition:enter-start="subtree-enter-start" x-transition:enter-end="subtree-enter-end"
+       x-transition:leave="subtree-leave" x-transition:leave-start="subtree-leave-start" x-transition:leave-end="subtree-leave-end">
+    <ul id="task-children-{{id}}" class="task-list">
+      {{#children}}{{> task_item}}{{/children}}
+    </ul>
+    {{> inline_form}}
+  </div>
+</li>

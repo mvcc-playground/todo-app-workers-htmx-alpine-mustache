@@ -1,0 +1,31 @@
+<div x-data="{ showAdd: false }">
+  <button type="button" class="btn-add-root" @click="showAdd = true" x-show="!showAdd">
+    <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="6.5" y1="0.5" x2="6.5" y2="12.5"/>
+      <line x1="0.5" y1="6.5" x2="12.5" y2="6.5"/>
+    </svg>
+    Nova tarefa
+  </button>
+
+  <form x-show="showAdd" x-cloak method="POST" action="/tasks"
+        x-transition:enter="form-enter"
+        x-transition:enter-start="form-enter-start"
+        x-transition:enter-end="form-enter-end"
+        x-transition:leave="form-leave"
+        x-transition:leave-start="form-leave-start"
+        x-transition:leave-end="form-leave-end"
+        @keydown.escape="showAdd = false"
+        hx-post="/tasks" hx-target="#task-list-root" hx-swap="outerHTML"
+        hx-on::after-request="if(event.detail.successful){ this.reset(); showAdd = false }"
+        class="root-form">
+    <input type="hidden" name="parent_id" value="">
+    <input type="text" name="title" placeholder="Título da tarefa..." required autocomplete="off">
+    <input type="text" name="description" placeholder="Descrição (opcional)" autocomplete="off">
+    <div class="form-btns">
+      <button type="submit" class="btn-primary">Adicionar</button>
+      <button type="button" class="btn-ghost" @click="showAdd = false">Cancelar</button>
+    </div>
+  </form>
+
+  {{{task_list_html}}}
+</div>

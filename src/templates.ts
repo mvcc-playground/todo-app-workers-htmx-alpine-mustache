@@ -15,17 +15,13 @@ const TASK_ITEM = `
       totalCount: {{children_count}},
       get progress() { return this.totalCount > 0 ? Math.round(this.doneCount / this.totalCount * 100) : 0; },
       async toggle(id) {
-        if (this.toggling) return;
         this.toggling = true;
-        this.done = !this.done;
-        const checkEl = this.$el.querySelector('.btn-check');
-        if (this.done) {
-          checkEl.classList.remove('bounce');
-          void checkEl.offsetWidth;
-          checkEl.classList.add('bounce');
+        try {
+          window.dispatchEvent(new CustomEvent('task-toggled', { detail: { parentId: '{{parent_id_str}}', isDone: this.done } }));
+          await fetch('/tasks/' + id + '/toggle', { method: 'POST' });
+        } finally {
+          this.toggling = false;
         }
-        window.dispatchEvent(new CustomEvent('task-toggled', { detail: { parentId: '{{parent_id_str}}', isDone: this.done } }));
-        try { await fetch('/tasks/' + id + '/toggle', { method: 'POST' }); } finally { this.toggling = false; }
       }
     }"
     :class="{ 'is-done': done }"
@@ -33,11 +29,20 @@ const TASK_ITEM = `
     @task-toggled.window="if ($event.detail.parentId === '{{id}}') { doneCount = Math.max(0, Math.min(totalCount, doneCount + ($event.detail.isDone ? 1 : -1))); }"
     @subtask-changed.window="if ($event.detail.parentId === '{{id}}') { totalCount = Math.max(0, totalCount + $event.detail.delta); doneCount = Math.max(0, Math.min(totalCount, doneCount + ($event.detail.doneDelta || 0))); }">
 
-  <div class="task-row">
-    <button type="button" class="btn-expand" @click="open = !open" :class="{ 'rotated': open }" :aria-expanded="open">›</button>
+  <div class="task-row" @click="open = !open">
+    <button type="button" class="btn-expand" :class="{ 'rotated': open }" :aria-expanded="open"
+            x-show="totalCount > 0"
+            @click.stop="open = !open">›</button>
+    <span class="btn-expand-placeholder" x-show="totalCount === 0"></span>
 
     <button type="button" class="btn-check" :class="{ 'is-checked': done }"
-            :disabled="toggling" @click="toggle({{id}})">
+            :disabled="toggling"
+            @click.stop="
+              if (toggling) return;
+              done = !done;
+              if (done) { $el.classList.remove('bounce'); void $el.offsetWidth; $el.classList.add('bounce'); }
+              toggle({{id}});
+            ">
       <svg x-show="done" width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
            x-transition:enter="check-enter" x-transition:enter-start="check-enter-start" x-transition:enter-end="check-enter-end"
            x-transition:leave="check-leave" x-transition:leave-start="check-leave-start" x-transition:leave-end="check-leave-end">
@@ -50,7 +55,7 @@ const TASK_ITEM = `
       {{#description}}<span class="task-desc">{{description}}</span>{{/description}}
     </div>
 
-    <div class="task-actions">
+    <div class="task-actions" @click.stop>
       <button type="button" class="btn-icon" title="Adicionar subtarefa"
               @click="showForm = !showForm; open = true; $nextTick(() => showForm && $el.closest('.task-item').querySelector('input[name=title]')?.focus())">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
@@ -315,8 +320,12 @@ body {
   gap: 4px;
   padding: 5px 6px;
   border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
 }
+.task-row:active { background: #f1f5f9; }
 .btn-expand, .btn-check { margin-top: 1px; }
+.btn-expand-placeholder { width: 24px; flex-shrink: 0; }
 .task-row:hover { background: #f8fafc; }
 .task-row:hover .task-actions { opacity: 1; }
 

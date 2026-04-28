@@ -1,22 +1,20 @@
 {
   "name": "mustache",
-  "module": "index.ts",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "wrangler dev --local",
-    "typegen": "wrangler types"
+    "dev": "bun --hot index.ts",
+    "migrate": "bun src/core/db/migrate.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/mustache": "^4.2.6",
-    "wrangler": "^4.85.0"
+    "@types/mustache": "^4.2.6"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "@imacrayon/alpine-ajax": "^0.12.7",
+    "@libsql/client": "^0.17.3",
     "hono": "^4.12.15",
     "mustache": "^4.2.0"
   }

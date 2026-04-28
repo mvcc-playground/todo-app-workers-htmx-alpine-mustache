@@ -1,0 +1,23 @@
+{
+  "name": "mustache",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "typegen": "wrangler types"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/mustache": "^4.2.6",
+    "wrangler": "^4.85.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@imacrayon/alpine-ajax": "^0.12.7",
+    "hono": "^4.12.15",
+    "mustache": "^4.2.0"
+  }
+}

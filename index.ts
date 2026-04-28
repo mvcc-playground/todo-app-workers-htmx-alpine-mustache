@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { getTaskTree, getTask, createTask, toggleTask, deleteTask } from './src/db';
-import { renderPage, renderTaskList, renderTaskItem } from './src/templates';
+import { renderPage, renderTaskList } from './src/templates';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -28,19 +28,7 @@ app.post('/tasks', async (c) => {
 app.post('/tasks/:id/toggle', async (c) => {
   const id = Number(c.req.param('id'));
   await toggleTask(c.env.DB, id);
-
-  const task = await getTask(c.env.DB, id);
-  if (!task) return c.text('Not found', 404);
-
-  const children = await getTaskTree(c.env.DB, id);
-  const taskView = {
-    ...task,
-    done: Boolean(task.done),
-    done_class: task.done ? 'is-done' : '',
-    parent_list_id: task.parent_id === null ? 'task-list-root' : `task-children-${task.parent_id}`,
-    children,
-  };
-  return c.html(renderTaskItem(taskView));
+  return c.text('', 200);
 });
 
 app.post('/tasks/:id/delete', async (c) => {

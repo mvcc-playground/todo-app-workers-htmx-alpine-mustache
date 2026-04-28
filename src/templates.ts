@@ -3,15 +3,47 @@ import type { TaskView } from './db';
 
 // Recursive partial — renders a single <li> and all its descendants
 const TASK_ITEM = `
-<li id="task-{{id}}" class="task-item {{done_class}}" x-data="{ open: true, showForm: false }">
-  <div class="task-row">
-    <button type="button" class="btn-expand" @click="open = !open" :class="{ 'rotated': open }">›</button>
+<li id="task-{{id}}"
+    class="task-item {{done_class}}"
+    data-done="{{done_js}}"
+    x-data="{
+      open: true,
+      showForm: false,
+      toggling: false,
+      done: {{done_js}},
+      doneCount: {{done_children}},
+      totalCount: {{children_count}},
+      get progress() { return this.totalCount > 0 ? Math.round(this.doneCount / this.totalCount * 100) : 0; },
+      async toggle(id) {
+        if (this.toggling) return;
+        this.toggling = true;
+        this.done = !this.done;
+        const checkEl = this.$el.querySelector('.btn-check');
+        if (this.done) {
+          checkEl.classList.remove('bounce');
+          void checkEl.offsetWidth;
+          checkEl.classList.add('bounce');
+        }
+        window.dispatchEvent(new CustomEvent('task-toggled', { detail: { parentId: '{{parent_id_str}}', isDone: this.done } }));
+        try { await fetch('/tasks/' + id + '/toggle', { method: 'POST' }); } finally { this.toggling = false; }
+      }
+    }"
+    :class="{ 'is-done': done }"
+    :data-done="String(done)"
+    @task-toggled.window="if ($event.detail.parentId === '{{id}}') { doneCount = Math.max(0, Math.min(totalCount, doneCount + ($event.detail.isDone ? 1 : -1))); }"
+    @subtask-changed.window="if ($event.detail.parentId === '{{id}}') { totalCount = Math.max(0, totalCount + $event.detail.delta); doneCount = Math.max(0, Math.min(totalCount, doneCount + ($event.detail.doneDelta || 0))); }">
 
-    <form method="POST" action="/tasks/{{id}}/toggle"
-          hx-post="/tasks/{{id}}/toggle" hx-target="#task-{{id}}" hx-swap="outerHTML"
-          class="form-inline">
-      <button type="submit" class="btn-check {{done_class}}">{{#done}}✓{{/done}}</button>
-    </form>
+  <div class="task-row">
+    <button type="button" class="btn-expand" @click="open = !open" :class="{ 'rotated': open }" :aria-expanded="open">›</button>
+
+    <button type="button" class="btn-check" :class="{ 'is-checked': done }"
+            :disabled="toggling" @click="toggle({{id}})">
+      <svg x-show="done" width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+           x-transition:enter="check-enter" x-transition:enter-start="check-enter-start" x-transition:enter-end="check-enter-end"
+           x-transition:leave="check-leave" x-transition:leave-start="check-leave-start" x-transition:leave-end="check-leave-end">
+        <polyline points="1,4 4,7 9,1"/>
+      </svg>
+    </button>
 
     <div class="task-body">
       <span class="task-title">{{title}}</span>
@@ -19,43 +51,53 @@ const TASK_ITEM = `
     </div>
 
     <div class="task-actions">
-      <button type="button" class="btn-icon" @click="showForm = !showForm" title="Adicionar subtarefa">
+      <button type="button" class="btn-icon" title="Adicionar subtarefa"
+              @click="showForm = !showForm; open = true; $nextTick(() => showForm && $el.closest('.task-item').querySelector('input[name=title]')?.focus())">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/>
         </svg>
       </button>
-      <form method="POST" action="/tasks/{{id}}/delete"
-            hx-post="/tasks/{{id}}/delete" hx-target="#{{parent_list_id}}" hx-swap="outerHTML"
-            class="form-inline">
-        <button type="submit" class="btn-icon btn-danger" title="Excluir">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
-            <line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/>
-          </svg>
-        </button>
-      </form>
+      <button type="button" class="btn-icon btn-danger" title="Excluir"
+              @click="
+                if (!confirm('Excluir esta tarefa e todas as subtarefas?')) return;
+                const wasDone = $el.closest('.task-item').dataset.done === 'true';
+                htmx.ajax('POST', '/tasks/{{id}}/delete', {
+                  target: '#{{parent_list_id}}',
+                  swap: 'outerHTML',
+                  values: {}
+                }).then(() => {
+                  window.dispatchEvent(new CustomEvent('subtask-changed', { detail: { parentId: '{{parent_id_str}}', delta: -1, doneDelta: wasDone ? -1 : 0 } }));
+                });
+              ">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="task-progress-row" x-show="open && totalCount > 0" x-cloak
+       x-transition:enter="form-enter" x-transition:enter-start="form-enter-start" x-transition:enter-end="form-enter-end"
+       x-transition:leave="form-leave" x-transition:leave-start="form-leave-start" x-transition:leave-end="form-leave-end">
+    <span class="subtask-count" x-text="totalCount === 1 ? '1 subtarefa' : totalCount + ' subtarefas'"></span>
+    <div class="progress-bar">
+      <div class="progress-fill" :style="'width: ' + progress + '%'" :class="{ 'is-complete': progress === 100 }"></div>
     </div>
   </div>
 
   <div x-show="open" x-cloak class="task-subtree"
-       x-transition:enter="subtree-enter"
-       x-transition:enter-start="subtree-enter-start"
-       x-transition:enter-end="subtree-enter-end"
-       x-transition:leave="subtree-leave"
-       x-transition:leave-start="subtree-leave-start"
-       x-transition:leave-end="subtree-leave-end">
+       x-transition:enter="subtree-enter" x-transition:enter-start="subtree-enter-start" x-transition:enter-end="subtree-enter-end"
+       x-transition:leave="subtree-leave" x-transition:leave-start="subtree-leave-start" x-transition:leave-end="subtree-leave-end">
     <ul id="task-children-{{id}}" class="task-list">
       {{#children}}{{> task_item}}{{/children}}
     </ul>
 
     <form x-show="showForm" x-cloak method="POST" action="/tasks"
-          x-transition:enter="form-enter"
-          x-transition:enter-start="form-enter-start"
-          x-transition:enter-end="form-enter-end"
-          x-transition:leave="form-leave"
-          x-transition:leave-start="form-leave-start"
-          x-transition:leave-end="form-leave-end"
+          x-transition:enter="form-enter" x-transition:enter-start="form-enter-start" x-transition:enter-end="form-enter-end"
+          x-transition:leave="form-leave" x-transition:leave-start="form-leave-start" x-transition:leave-end="form-leave-end"
+          @keydown.escape="showForm = false"
           hx-post="/tasks" hx-target="#task-children-{{id}}" hx-swap="outerHTML"
-          hx-on::after-request="if(event.detail.successful){ this.reset(); showForm = false }"
+          hx-on::after-request="if(event.detail.successful){ this.reset(); showForm = false; window.dispatchEvent(new CustomEvent('subtask-changed', { detail: { parentId: '{{id}}', delta: 1, doneDelta: 0 } })); }"
           class="inline-form">
       <input type="hidden" name="parent_id" value="{{id}}">
       <input type="text" name="title" placeholder="Título da subtarefa..." required autocomplete="off">
@@ -112,14 +154,19 @@ body {
 }
 .task-item { animation: taskIn 0.18s ease-out both; }
 
+/* Checkbox check icon transition */
+.check-enter, .check-leave { transition: opacity 0.12s ease, transform 0.12s ease; }
+.check-enter-start, .check-leave-end { opacity: 0; transform: scale(0.4); }
+.check-enter-end, .check-leave-start { opacity: 1; transform: scale(1); }
+
 /* Checkbox bounce on check */
 @keyframes checkBounce {
   0%   { transform: scale(1); }
-  40%  { transform: scale(1.25); }
-  70%  { transform: scale(0.9); }
+  35%  { transform: scale(1.3); }
+  65%  { transform: scale(0.88); }
   100% { transform: scale(1); }
 }
-.btn-check.is-done { animation: checkBounce 0.3s ease-out; }
+.btn-check.bounce { animation: checkBounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
 /* Layout */
 .app { display: flex; min-height: 100vh; }
@@ -264,11 +311,12 @@ body {
 
 .task-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   padding: 5px 6px;
   border-radius: 7px;
 }
+.btn-expand, .btn-check { margin-top: 1px; }
 .task-row:hover { background: #f8fafc; }
 .task-row:hover .task-actions { opacity: 1; }
 
@@ -292,19 +340,50 @@ body {
   border: 2px solid #cbd5e1;
   background: #fff;
   cursor: pointer;
-  color: #fff;
-  font-size: 10px;
   display: flex; align-items: center; justify-content: center;
   padding: 0;
-  transition: all 0.1s;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
-.btn-check.is-done { background: #3b82f6; border-color: #3b82f6; }
-.btn-check:hover { border-color: #3b82f6; }
+.btn-check:disabled { cursor: wait; opacity: 0.7; }
+.btn-check.is-checked { background: #3b82f6; border-color: #3b82f6; }
+.btn-check:not(.is-checked):hover { border-color: #3b82f6; transform: scale(1.1); }
 
-.task-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.task-title { font-size: 14px; color: #0f172a; }
-.task-desc { font-size: 12px; color: #94a3b8; margin-top: 1px; }
+.task-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.task-title { font-size: 14px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.2s, text-decoration 0.2s; }
+.task-desc { font-size: 12px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .is-done .task-title { text-decoration: line-through; color: #94a3b8; }
+
+/* Progress row — sits below task-row, indented to align with title */
+.task-progress-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 3px 6px 5px calc(8px + 18px + 18px + 8px); /* expand + check + gaps */
+}
+.subtask-count {
+  font-size: 11px; font-weight: 500;
+  color: #3b82f6;
+  background: #eff6ff;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  max-width: 180px;
+}
+.progress-fill {
+  height: 100%;
+  background: #3b82f6;
+  border-radius: 999px;
+  transition: width 0.45s cubic-bezier(0.34, 1.2, 0.64, 1), background 0.4s ease;
+  min-width: 0;
+}
+.progress-fill.is-complete { background: #22c55e; }
 
 .task-actions {
   display: flex; align-items: center; gap: 1px;
@@ -372,6 +451,7 @@ const PAGE = `<!DOCTYPE html>
               x-transition:leave="form-leave"
               x-transition:leave-start="form-leave-start"
               x-transition:leave-end="form-leave-end"
+              @keydown.escape="showAdd = false"
               hx-post="/tasks" hx-target="#task-list-root" hx-swap="outerHTML"
               hx-on::after-request="if(event.detail.successful){ this.reset(); showAdd = false }"
               class="root-form">

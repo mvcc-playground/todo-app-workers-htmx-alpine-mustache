@@ -9,8 +9,15 @@ export interface Task {
 
 export interface TaskView extends Task {
   done_class: string;
+  done_js: string;
   parent_list_id: string;
+  parent_id_str: string;
   children: TaskView[];
+  has_children: boolean;
+  children_count: number;
+  done_children: number;
+  progress: number;
+  subtask_label: string;
 }
 
 export async function getTaskTree(db: D1Database, parentId: number | null = null): Promise<TaskView[]> {
@@ -20,13 +27,27 @@ export async function getTaskTree(db: D1Database, parentId: number | null = null
     .all<Task>();
 
   return Promise.all(
-    rows.results.map(async (task): Promise<TaskView> => ({
-      ...task,
-      done: Boolean(task.done),
-      done_class: task.done ? 'is-done' : '',
-      parent_list_id: parentId === null ? 'task-list-root' : `task-children-${parentId}`,
-      children: await getTaskTree(db, task.id),
-    }))
+    rows.results.map(async (task): Promise<TaskView> => {
+      const children = await getTaskTree(db, task.id);
+      const count = children.length;
+      const doneCount = children.filter(c => c.done).length;
+      const progress = count > 0 ? Math.round((doneCount / count) * 100) : 0;
+      const label = count === 1 ? '1 subtarefa' : `${count} subtarefas`;
+      return {
+        ...task,
+        done: Boolean(task.done),
+        done_class: task.done ? 'is-done' : '',
+        done_js: task.done ? 'true' : 'false',
+        parent_list_id: parentId === null ? 'task-list-root' : `task-children-${parentId}`,
+        parent_id_str: parentId !== null ? String(parentId) : '',
+        children,
+        has_children: count > 0,
+        children_count: count,
+        done_children: doneCount,
+        progress,
+        subtask_label: label,
+      };
+    })
   );
 }
 

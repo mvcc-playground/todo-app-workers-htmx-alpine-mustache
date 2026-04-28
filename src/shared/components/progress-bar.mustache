@@ -1,1 +1,8 @@
-<div class="task-progress-row" x-show="open && totalCount > 0" x-cloak></div>
+<div class="task-progress-row" x-show="open && totalCount > 0" x-cloak
+     x-transition:enter="form-enter" x-transition:enter-start="form-enter-start" x-transition:enter-end="form-enter-end"
+     x-transition:leave="form-leave" x-transition:leave-start="form-leave-start" x-transition:leave-end="form-leave-end">
+  <span class="subtask-count" x-text="totalCount === 1 ? '1 subtarefa' : totalCount + ' subtarefas'"></span>
+  <div class="progress-bar">
+    <div class="progress-fill" :style="'width: ' + progress + '%'" :class="{ 'is-complete': progress === 100 }"></div>
+  </div>
+</div>

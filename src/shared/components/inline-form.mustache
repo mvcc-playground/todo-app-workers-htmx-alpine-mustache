@@ -1,1 +1,15 @@
-<form class="inline-form" x-show="showForm" x-cloak></form>
+<form x-show="showForm" x-cloak method="POST" action="/tasks"
+      x-transition:enter="form-enter" x-transition:enter-start="form-enter-start" x-transition:enter-end="form-enter-end"
+      x-transition:leave="form-leave" x-transition:leave-start="form-leave-start" x-transition:leave-end="form-leave-end"
+      @keydown.escape="showForm = false"
+      hx-post="/tasks" hx-target="#task-children-{{id}}" hx-swap="outerHTML"
+      hx-on::after-request="if(event.detail.successful){ this.reset(); showForm = false; window.dispatchEvent(new CustomEvent('subtask-changed', { detail: { parentId: '{{id}}', delta: 1, doneDelta: 0 } })); }"
+      class="inline-form">
+  <input type="hidden" name="parent_id" value="{{id}}">
+  <input type="text" name="title" placeholder="Título da subtarefa..." required autocomplete="off">
+  <input type="text" name="description" placeholder="Descrição (opcional)" autocomplete="off">
+  <div class="form-btns">
+    <button type="submit" class="btn-primary">Adicionar</button>
+    <button type="button" class="btn-ghost" @click="showForm = false">Cancelar</button>
+  </div>
+</form>
